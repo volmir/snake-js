@@ -1,13 +1,57 @@
-SnakeJS
-===============
+# SnakeJS
 
-Implementation of the classic game "Snake" in JavaScript
+A small implementation of the classic Snake game, written in vanilla JavaScript
+with HTML5 Canvas. Originally created in January 2018.
 
-### Installation
+## Play
+
+[Play online on GitHub Pages](https://volmir.github.io/snake-js/) (after enabling Pages in repository settings).
+
+Alternatively, clone the repository and open `index.html` in your browser:
 
 ```sh
-$ cd /path/to/htdocs
-$ git clone https://github.com/volmir/snake-js.git
+git clone https://github.com/volmir/snake-js.git
+cd snake-js
 ```
 
-Run game in browser
+No build step, packages, server or framework is required.
+
+### Controls
+
+- **Any key** or click the canvas: start the game.
+- **Arrow keys**: change direction.
+- **Space / Escape**: pause or resume. Clicking the paused canvas also resumes.
+- **Space** after a loss or victory: start a new game.
+
+Collect red apples to grow. Avoid walls and your own body. Fill the entire board to win.
+The game accepts one perpendicular turn per movement tick.
+
+## Screenshots
+
+![Startup screen and controls](docs/start-screen.png)
+
+![Gameplay](docs/gameplay.png)
+
+The images are rendered with the game’s Canvas view.
+
+## Implementation
+
+- `js/snake-model.js` — discrete game state, movement, collision detection, scoring
+  and apple placement; independent of the DOM.
+- `js/snake.js` — Canvas rendering.
+- `js/main.js` — keyboard/mouse handling and the game timer.
+
+## Tests
+
+Open [tests/index.html](tests/index.html) in a browser to run the test suite.
+Once GitHub Pages is enabled, the [online test runner](https://volmir.github.io/snake-js/tests/) is available as well. No Node.js, npm or external test library is required.
+
+Tests cover startup, movement in all directions, rapid turns, all four walls,
+self-collisions, safely entering the vacated tail cell, apple placement, growth,
+scoring, victory, pause/resume, restarting and timer lifecycle. A deterministic
+random function and fake timers make the scenarios reproducible. Rendering smoke
+tests exercise the Canvas view. Results are shown in the page.
+
+## License
+
+[MIT](LICENSE)

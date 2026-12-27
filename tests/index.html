@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnakeJS tests</title>
+    <style>
+        body { font: 16px system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .pass { color: #176631; }
+        .fail { color: #a32020; }
+        li { margin: .35rem 0; }
+    </style>
+    <script src="../js/snake-model.js" defer></script>
+    <script src="../js/snake.js" defer></script>
+    <script src="../js/main.js" defer></script>
+    <script src="snake.test.js" defer></script>
+</head>
+<body>
+    <h1>SnakeJS tests</h1>
+    <p id="summary" role="status">Running tests…</p>
+    <ol id="results"></ol>
+    <canvas id="testCanvas" width="800" height="300" hidden></canvas>
+    <p><a href="../index.html">Play SnakeJS</a></p>
+</body>
+</html>
