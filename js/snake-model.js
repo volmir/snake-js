@@ -8,7 +8,7 @@ const SNAKE_DIRECTIONS = Object.freeze({
 });
 
 class SnakeModel {
-    constructor(width = 32, height = 12, random = Math.random) {
+    constructor(width = 32, height = 16, random = Math.random) {
         if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 1) {
             throw new RangeError('The field must be at least 3 × 1 cells.');
         }

@@ -24,15 +24,16 @@ No build step, packages, server or framework is required.
 - **Space** after a loss or victory: start a new game.
 
 Collect red apples to grow. Avoid walls and your own body. Fill the entire board to win.
-The game accepts one perpendicular turn per movement tick.
+The 800 × 400-pixel field consists of 32 × 16 cells (25 pixels per cell).
+The game accepts one perpendicular turn per movement tick (500 ms).
 
 ## Screenshots
 
-![Startup screen and controls](docs/browser-start.jpg)
+![Startup screen and controls](docs/start-screen.png)
 
 ![Gameplay](docs/gameplay.png)
 
-The startup image is a screenshot of the published game in Chrome. The gameplay example is rendered directly using the Canvas view. [Browser gameplay screenshot](docs/browser-gameplay.jpg).
+The images are rendered directly using the game’s Canvas view.
 
 ## Implementation
 

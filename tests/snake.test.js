@@ -12,7 +12,7 @@
         if (!value) throw new Error(message);
     }
     function playing(random = () => 0) {
-        const model = new SnakeModel(32, 12, random);
+        const model = new SnakeModel(32, 16, random);
         model.start();
         return model;
     }
@@ -28,7 +28,7 @@
             setInterval(fn, ms) { equal(ms, 500); active.set(++id, fn); return id; },
             clearInterval(timer) { active.delete(timer); }
         };
-        const model = new SnakeModel(32, 12, () => 0);
+        const model = new SnakeModel(32, 16, () => 0);
         const canvas = document.getElementById('testCanvas');
         const game = new SnakeGame(model, new SnakeView(canvas), timers);
         return {model, game, active, tick() { [...active.values()].forEach(fn => fn()); }};
@@ -42,12 +42,19 @@
 
     test('Initial state and field size', () => {
         const model = new SnakeModel();
-        equal([model.status, model.width, model.height, model.score], ['startup', 32, 12, 0]);
+        equal([model.status, model.width, model.height, model.score], ['startup', 32, 16, 0]);
         equal(model.body, []);
+    });
+    test('Canvas and model use a 32 × 16 grid of 25-pixel cells', () => {
+        const canvas = document.getElementById('testCanvas');
+        const view = new SnakeView(canvas);
+        const model = new SnakeModel();
+        equal([canvas.width, canvas.height], [800, 400]);
+        equal([model.width * view.blockSize, model.height * view.blockSize], [canvas.width, canvas.height]);
     });
     test('Start creates three unique segments and resets score', () => {
         const model = playing();
-        equal(model.body, [{x:16,y:6},{x:17,y:6},{x:18,y:6}]);
+        equal(model.body, [{x:16,y:8},{x:17,y:8},{x:18,y:8}]);
         equal([model.status, model.direction, model.score], ['play','left',0]);
     });
     test('Step does nothing at startup', () => {
@@ -55,7 +62,7 @@
     });
     test('Straight movement preserves length and moves the tail', () => {
         const model = playing(); model.step();
-        equal(model.body, [{x:15,y:6},{x:16,y:6},{x:17,y:6}]);
+        equal(model.body, [{x:15,y:8},{x:16,y:8},{x:17,y:8}]);
     });
     for (const [direction, delta, startDirection] of [
         ['up',[0,-1],'left'], ['down',[0,1],'left'],
@@ -78,8 +85,8 @@
     test('One accepted turn per tick prevents rapid reversal', () => {
         const model = playing();
         ok(model.turn('up')); equal(model.turn('right'), false);
-        model.step(); equal([model.status, model.body[0]], ['play',{x:16,y:5}]);
-        ok(model.turn('right')); model.step(); equal(model.body[0],{x:17,y:5});
+        model.step(); equal([model.status, model.body[0]], ['play',{x:16,y:7}]);
+        ok(model.turn('right')); model.step(); equal(model.body[0],{x:17,y:7});
     });
     test('Invalid direction and repeated same direction are ignored', () => {
         const model = playing();
@@ -88,7 +95,7 @@
     });
     for (const [direction, body] of [
         ['left',[[0,5],[1,5],[2,5]]], ['right',[[31,5],[30,5],[29,5]]],
-        ['up',[[5,0],[5,1],[5,2]]], ['down',[[5,11],[5,10],[5,9]]]
+        ['up',[[5,0],[5,1],[5,2]]], ['down',[[5,15],[5,14],[5,13]]]
     ]) {
         test('Collision with ' + direction + ' wall', () => {
             const model = playing(); location(model, body, direction);
@@ -106,21 +113,21 @@
         location(model, [[2,2],[2,3],[1,3],[1,2]]);
         model.step(); equal(model.status,'play'); equal(model.body[0],{x:1,y:2});
     });
-    test('Apple never occupies a body cell: all 381 free-cell choices', () => {
+    test('Apple never occupies a body cell: all 509 free-cell choices', () => {
         let fraction = 0;
         const model = playing(() => fraction);
         const seen = new Set();
-        for (let i = 0; i < 381; i++) {
-            fraction = (i + 0.5) / 381; model.placeApple();
+        for (let i = 0; i < 509; i++) {
+            fraction = (i + 0.5) / 509; model.placeApple();
             ok(!model.body.some(cell => SnakeModel.sameCell(cell, model.apple)));
             seen.add(model.apple.x + ',' + model.apple.y);
         }
-        equal(seen.size,381);
+        equal(seen.size,509);
     });
     test('Eating increases score and retains the original tail', () => {
-        const model = playing(); model.apple = {x:15,y:6}; model.step();
+        const model = playing(); model.apple = {x:15,y:8}; model.step();
         equal(model.score,1);
-        equal(model.body,[{x:15,y:6},{x:16,y:6},{x:17,y:6},{x:18,y:6}]);
+        equal(model.body,[{x:15,y:8},{x:16,y:8},{x:17,y:8},{x:18,y:8}]);
         ok(!model.body.some(cell => SnakeModel.sameCell(cell,model.apple)));
     });
     test('A fatal collision cannot change score or apple', () => {
@@ -144,10 +151,10 @@
         model.togglePause(); model.step();
         equal(model.turn('up'),false); equal(model.turn('right'),false);
         equal(JSON.stringify(model.body),before);
-        model.togglePause(); model.step(); equal(model.body[0],{x:15,y:6});
+        model.togglePause(); model.step(); equal(model.body[0],{x:15,y:8});
     });
     test('Restart resets score, body, and pending direction', () => {
-        const model = playing(); model.apple = {x:15,y:6}; model.step();
+        const model = playing(); model.apple = {x:15,y:8}; model.step();
         model.turn('up'); model.start();
         equal([model.score,model.body.length,model.direction,model.pendingDirection],[0,3,'left',null]);
     });
@@ -165,9 +172,9 @@
     test('Pause removes timer; resume creates a fresh timer', () => {
         const {game,model,active,tick} = setup(); key(game,' ');
         const first = [...active.keys()][0]; key(game,' ');
-        equal(active.size,0); tick(); equal(model.body[0],{x:16,y:6});
+        equal(active.size,0); tick(); equal(model.body[0],{x:16,y:8});
         key(game,' '); equal(active.size,1); ok([...active.keys()][0] !== first);
-        tick(); equal(model.body[0],{x:15,y:6});
+        tick(); equal(model.body[0],{x:15,y:8});
     });
     test('Holding pause key does not toggle repeatedly', () => {
         const {game,model} = setup(); key(game,' '); key(game,' ',true);
